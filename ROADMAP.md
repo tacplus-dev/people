@@ -8,6 +8,7 @@ Unreleased; no code yet (README and LICENSE only). Kernel's `IdentityGraph` on k
 
 ## Next
 - Nothing unblocked yet.
+- Inherited (looper#264): Retire GitHub Actions here: planning-files.yml goes to the build pipeline (looper#18) (#23), the other half of tacplus-dev/looper#18, which is approved; its approval came with it (looper#342). The looper, 2026-12-02.
 
 ## Later
 - The people table on flock (#1), after tacplus-dev/tacplus#206 and tacplus-dev/tacplus#204
