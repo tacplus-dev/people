@@ -1,7 +1,7 @@
-# The build image of tacplus-dev/people, by digest (#3; looper#71, looper#84): tacplus build 2.6, the 2.6 line's
-# newest build when the nightly relock last moved it (looper#212), in which this repository's gates (`just gates`: bash,
-# git and just, no Docker) run unchanged. The repository has no code yet, so no tacplus.yaml and no tacplus.lock; the
-# build pipeline (looper-build plan) reads this pin the way it reads one. When the people table on flock (#1) makes it
-# a tacplus project, `tacplus pin` writes its tacplus.lock and this file goes. A new digest is a change like any other:
-# it lands on the full gates.
-build_image: ghcr.io/tacplus-dev/tacplus/build:20261202-0d7a11c@sha256:c47f393c549510ec53a192f258e20fcad9b3e4b5ccdb4d2b2f35b56a5542fafd
+# The build image of tacplus-dev/people, by digest (#3; looper#71, looper#84): tacplus build 2.8, the 2.8 line's
+# newest build when #12 moved it there or the nightly relock last moved it within the line (looper#212), in which this
+# repository's gates (`just gates`: bash, git and just, no Docker) run unchanged. The repository has no code yet, so no
+# tacplus.yaml and no tacplus.lock; the build pipeline (looper-build plan) reads this pin the way it reads one. When the
+# people table on flock (#1) makes it a tacplus project, `tacplus pin` writes its tacplus.lock and this file goes. A new
+# digest is a change like any other: it lands on the full gates.
+build_image: ghcr.io/tacplus-dev/tacplus/build:20261202-7b5a97d@sha256:94122edc10408bb0805862dad60b83c5a0be4255c35389d42c23618a37090118
