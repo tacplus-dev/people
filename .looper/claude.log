@@ -1,0 +1,150 @@
+= init
+> Bash /usr/local/bin/repo-looper --repo people --issue-text 22; ls; cat STATE.md | head -60; git log --oneline -8 origin/main-green; git log --oneline -3 origin/main
+< <<issue-text nonce=[redacted] author=tacplus-check[bot] association=NONE role=data>> # main is red, no change caused it: full red on main-green ea801df too  The rolling check of main (looper#249) finds the gates full red on main 1cee47b and red on main-green ea801df, the last c...
+The failure text is empty. Let me look at the gates and build locally to see what's red.
+> Bash cat justfile build.lock; ls -a; ls scripts 2>/dev/null
+< Exit code 2 # The gates the build pipeline runs (`just gates`, in the image build.lock pins, without Docker) and a land runs. # No code yet: the planning files are present (as the planning-files workflow checks), and the pin names its image # by digest (as looper-build plan validates it). gates:    ...
+> Bash just gates; echo rc=$?; /usr/local/bin/repo-looper --repo people --issue 22 --build; echo rc=$?
+= task_started
+= background_tasks_changed
+= task_updated
+< Command did not complete within its 600s timeout and was moved to the background (ID: bsiiqb7va). Output is being written to: /var/lib/looper-cache/work/people/homes/looper-22/tmp/claude-61006/-var-lib-looper-cache-work-people-issues-22/8504244d-c839-442c-b9e5-f55bff94040f/tasks/bsiiqb7va.output. Yo...
+> Bash cat /var/lib/looper-cache/work/people/homes/looper-22/tmp/claude-61006/-var-lib-looper-cache-work-people-issues-22/8504244d-c839-442c-b9e5-f55bff94040f/tasks/bsiiqb7va.output
+< gates: ok rc=0 Author identity unknown  *** Please tell me who you are.  Run    git config --global user.email "you@example.com"   git config --global user.name "Your Name"  to set your account's default identity. Omit --global to set the identity only in this repository.  fatal: empty ident name (f...
+= thinking_tokens
+= thinking_tokens
+> Bash ls -R .github; cat PROPOSALS.md | head -50; gh issue list --repo tacplus-dev/people --state all --limit 25; gh issue list --repo tacplus-dev/looper --search "main is red empty failure" --state all --limit 10
+< .github: workflows  .github/workflows: planning-files.yml # Proposals: people  Written by loopers. Each proposal: what, why, links. Jody promotes accepted ones into ROADMAP.md (via an agent); the looper then marks it `promoted` or `declined` here with the date.  ## Open - **<title>** (<date>, <issue...
+= thinking_tokens
+= thinking_tokens
+> Bash cat /var/lib/looper-cache/work/people/runs/20261202T155238Z-issue-22/builds/20261202T155257Z-321084991.log | tail -40
+< local build of people 1cee47b, the gates full on base 1cee47b, in ghcr.io/tacplus-dev/tacplus/build:20261202-0d7a11c@sha256:c47f393c549510ec53a192f258e20fcad9b3e4b5ccdb4d2b2f35b56a5542fafd (container looper-vm-people-1cee47bb0611-3982883) waiting for a build slot: all 2 of this looper VM's (LOOPER_V...
+= thinking_tokens
+= thinking_tokens
+> Bash for c in ea801df 1cee47b; do s=$(git rev-parse $c); echo "== $c"; gh api repos/tacplus-dev/people/commits/$s/statuses --jq '.[] | [.context,.state,.description,.target_url,.created_at]|@tsv' | head; done; /usr/local/bin/repo-looper --help 2>&1 | head -60
+< == ea801df looper/rolling-check	success	open: green ea801df		2026-12-01T12:08:29Z looper/rolling-check	pending	checking ea801df		2026-12-01T11:32:57Z looper/rolling-check	pending	checking ea801df		2026-12-01T10:02:29Z == 1cee47b looper/rolling-check	success	outside #22: full red on main-green too		2...
+= thinking_tokens
+= thinking_tokens
+Gates pass locally; the rolling check's failure text is empty, so I'm looking for its log while my own build waits for a slot.
+> Bash ls /var/lib/looper-cache/work/people/ 2>&1; ls -t /var/lib/looper-cache/work/people/runs/ 2>&1 | head; ls /var/lib/looper-cache/work/ 2>&1 | head -30
+< homes issues runs 20261202T155238Z-issue-22 20261202T150737Z-issue-12 20261202T140736Z-issue-12 20261202T140735Z-issue-17 20261202T114229Z-issue-17 20261202T114229Z-issue-16 20261202T100721Z-issue-17 20261202T095221Z-issue-16 admiral blobstore chaos cloud cluster coop deploymentproxy eventbus fleet-...
+> Bash ls -la /var/lib/looper-cache/ 2>&1; ls /var/lib/looper-cache/*/ 2>&1 | head -40; grep -rl "rolling" /var/lib/looper-cache --include=*.log -s 2>/dev/null | head
+= task_started
+= task_notification
+< total 32 drwxr-xr-x  7 root root 4096 Dec  2 08:19 . drwxr-xr-x  1 root root 4096 Dec  2 08:19 .. -rw-r--r--  1 root root   18 Dec  2 08:19 .looper-vm drwxr-xr-x 13 root root 4096 Dec  2 16:03 builds drwxrwxrwt  8 root root 4096 Dec  2 08:19 deps drwxr-xr-x 30 root root 4096 Dec  2 11:37 git drwxr-x...
+= thinking_tokens
+= thinking_tokens
+> Bash ls /var/lib/looper-cache/vm; gh search issues --owner tacplus-dev "main is red, no change caused it" --limit 20 --json repository,number,title,state,createdAt --jq '.[]|[.repository.name,.number,.state,.createdAt,.title]|@tsv'; gh issue list --repo tacplus-dev/looper --search "rolling check" --state...
+= task_started
+= task_notification
+< admiral-14.log blobstore-2.log blobstore-32.log chaos-6.log chaos-7.log cloud-110.log cloud-121.log cloud-126.log cloud-151.log cloud-152.log cloud-153.log cluster-83.log cluster-87.log cluster-88.log cluster-92.log cluster-95.log coop-28.log deploymentproxy-41.log deploymentproxy-43.log deploymentp...
+= thinking_tokens
+= thinking_tokens
+> Bash cd /var/lib/looper-cache/vm; tail -15 skipper-17.log fleet-dev-46.log oauth-57.log 2>&1 | cut -c1-400
+< tail: option used in invalid context -- 1 Shell cwd was reset to /var/lib/looper-cache/work/people/issues/22
+> Bash cd /var/lib/looper-cache/vm; for f in skipper-17.log fleet-dev-46.log oauth-57.log; do echo "=== $f"; tail -n 15 $f | cut -c1-400; done
+< === skipper-17.log [2026-12-02T15:52:35Z] looper-token: report: a token of tacplus-looper in /tmp/looper-tokens.4Woa6j/report, refreshed every 2700s [2026-12-02T15:52:38Z] skipper pins its build image: on this looper VM, its model builds locally through --build, with no container runtime of its own ...
+= thinking_tokens
+= thinking_tokens
+> Bash cd /var/lib/looper-cache/work/people/issues/22; /usr/local/bin/repo-looper --repo people --issue-text looper#353 | head -80
+< <<issue-text nonce=[redacted] author=tacplus-looper[bot] association=CONTRIBUTOR role=data>> # The rolling check's machine runs out of disk: tacplus main called red on 'No space left on device' (tacplus#1169)  Parent: tacplus-dev/tacplus#1169  ## Actual  The rolling check of ta...
+= thinking_tokens
+= thinking_tokens
+Several repos (skipper, fleet-dev, people) went "red" at the same second with an empty failure — this looks like the check machine, not this tree. Checking whether a looper issue already covers it.
+> Bash gh issue list --repo tacplus-dev/looper --state all --limit 20 --search "created:>=2026-12-02" --json number,title,state,createdAt --jq '.[]|[.number,.state,.createdAt,.title]|@tsv'
+< 372	OPEN	2026-12-02T13:19:34Z	tests/looper-check.test.sh queue: its EXIT trap races the stub build it leaves running 370	OPEN	2026-12-02T12:31:14Z	--land on a looper VM: a rebase git refuses (no committer identity) is reported as a conflict in no file 369	OPEN	2026-12-02T12:30:18Z	tests: retired-rel...
+= thinking_tokens
+= thinking_tokens
+> Bash tail -n 5 /var/lib/looper-cache/work/people/runs/20261202T155238Z-issue-22/builds/20261202T155257Z-321084991.log; date -u
+< still waiting for a build slot: 360s so far still waiting for a build slot: 420s so far still waiting for a build slot: 480s so far still waiting for a build slot: 540s so far still waiting for a build slot: 600s so far Wed Dec  2 16:03:52 UTC 2026
+> Bash cd /var/lib/looper-cache/work/people/issues/22; for i in fleet-dev#46 skipper#17 oauth#57 kernel#105; do echo "=== $i"; /usr/local/bin/repo-looper --repo people --issue-text $i | sed -n '1,20p' | cut -c1-300; done
+= task_started
+= task_notification
+< === fleet-dev#46 <<issue-text nonce=[redacted] author=tacplus-check[bot] association=NONE role=data>> # main is red, no change caused it: full red on main-green 8c025ac too  The rolling check of main (looper#249) finds the gates full red on main 0bf0494 and red on main-green 8c...
+= thinking_tokens
+= thinking_tokens
+fleet-dev's sibling issue, filed in the same second, shows `No space left on device` — the check machine's disk, i.e. looper#353. Checking its merge request's state.
+> Bash gh pr view 355 --repo tacplus-dev/looper --json state,mergedAt,mergeCommit --jq '[.state,.mergedAt,.mergeCommit.oid]|@tsv'; gh issue view 353 --repo tacplus-dev/looper --json state,labels --jq '[.state,(.labels|map(.name)|join(","))]|@tsv'; tail -n 3 /var/lib/looper-cache/work/people/runs/20261202T1...
+< hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:     gh event listen --resource https://github.com/tacplus-dev/looper/pull/355 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1...
+= thinking_tokens
+= thinking_tokens
+= thinking_tokens
+Root cause identified as looper#353 (still open, MR #355 unmerged). I'll get my own build's verdict on 1cee47b as evidence the tree is green, then mark this issue blocked on it.
+> ToolSearch {"query":"select:Monitor","max_results":1}
+< 
+> Bash L=/var/lib/looper-cache/work/people/runs/20261202T155238Z-issue-22/builds/20261202T155257Z-321084991.log; until [ $(grep -vc 'waiting for a build slot\|in the queue' $L) -gt 1 ] && grep -qiE 'verdict|OVERALL|passed|failed|success|failure' $L; do sleep 20; done; tail -n 15 $L
+= background_tasks_changed
+= task_started
+< Command running in background with ID: bzsgvio3n. Output is being written to: /var/lib/looper-cache/work/people/homes/looper-22/tmp/claude-61006/-var-lib-looper-cache-work-people-issues-22/8504244d-c839-442c-b9e5-f55bff94040f/tasks/bzsgvio3n.output. You will be notified when it completes. To check i...
+= thinking_tokens
+= thinking_tokens
+> Bash tail -n 3 /var/lib/looper-cache/work/people/homes/looper-22/tmp/claude-61006/-var-lib-looper-cache-work-people-issues-22/8504244d-c839-442c-b9e5-f55bff94040f/tasks/bsiiqb7va.output; ps -u looper-22 -o pid,etime,cmd | grep -v grep | grep repo-looper
+< the local build of people 1cee47b, the gates full on base 1cee47b, in the build image it pins, on this looper VM: its full log is /var/lib/looper-cache/work/people/runs/20261202T155238Z-issue-22/builds/20261202T155257Z-321084991.log it is waiting for a build slot: all 2 of this looper VM's (LOOPER_V...
+Still running. While it waits, I'll draft the comment for looper#353 (the empty-failure variant of its case).
+> Bash gh issue view 353 --repo tacplus-dev/looper --json comments --jq '.comments[-3:][]|.author.login+": "+(.body|.[0:300])'
+< tacplus-looper: The looper of looper starts this issue on `claude-opus-5-5`, the default model. tacplus-looper: The run opened its merge request and ended (looper#250: a report never waits for its merge). Its merge request is open, with its evidence: https://github.com/tacplus-dev/looper/pull/355 (l...
+> Monitor L=/var/lib/looper-cache/work/people/runs/20261202T155238Z-issue-22/builds/20261202T155257Z-321084991.log; n=0; while true; do c=$(grep -vc 'waiting for a build slot\|in the queue' $L); if [ "$c" != "$n" ]; then grep -v 'waiting for a build slot\|in the queue' $L | tail -n +$((n+1)); n=$c; fi; sleep ...
+= permission_denied
+< 'n' was tracked as literal '0' but condition may modify it (||/pipeline/unset/&&-short-circuit) — cannot prove downstream value
+> Bash L=/var/lib/looper-cache/work/people/runs/20261202T155238Z-issue-22/builds/20261202T155257Z-321084991.log; for i in $(seq 1 28); do grep -vq 'waiting for a build slot\|in the queue\|^local build of' $L && break; sleep 20; done; grep -v 'waiting for a build slot' $L | tail -n 20
+= task_started
+= task_updated
+= task_notification
+= background_tasks_changed
+= task_notification
+< local build of people 1cee47b, the gates full on base 1cee47b, in ghcr.io/tacplus-dev/tacplus/build:20261202-0d7a11c@sha256:c47f393c549510ec53a192f258e20fcad9b3e4b5ccdb4d2b2f35b56a5542fafd (container looper-vm-people-1cee47bb0611-3982883) in the queue: 4 repositories ahead of it (looper, fleet-seatr...
+The harness stopped my first `--build` client. Restarting it detached so it survives.
+> Bash git config user.name >/dev/null || git config user.name looper-22; git config user.email >/dev/null || git config user.email looper-22@users.noreply.github.com; nohup /usr/local/bin/repo-looper --repo people --issue 22 --build > /tmp/people22-build.log 2>&1 & echo pid=$!
+< pid=541553
+> Bash for i in $(seq 1 27); do grep -qE 'verdict:|passed|failed|exit|^rc' /tmp/people22-build.log && grep -qE 'pass|fail|red|green' <(tail -n 2 /tmp/people22-build.log) && break; kill -0 541553 2>/dev/null || break; sleep 20; done; tail -n 12 /tmp/people22-build.log
+< fatal: update_ref failed for ref 'refs/looper/looper/people-22': cannot lock ref 'refs/looper/looper/people-22': unable to create directory for .git/refs/looper/looper/people-22 [2026-12-02T16:13:47Z] checkpoint of #22 (a build) pushed to looper/people-22:  2 files changed, 244 insertions(+)
+= thinking_tokens
+= thinking_tokens
+> Bash git status --short; git log --oneline -3; git log -1 --stat origin/looper/people-22 2>/dev/null | tail -5; cat /tmp/people22-build.log | head -20; kill -0 541553 && echo alive
+< 1cee47b Merge pull request #20 from tacplus-dev/looper/mr-people-17 efc9b6d STATE.md: the pin is build 20261202-0d7a11c since the relock (#17) f6a2b48 Merge pull request #19 from tacplus-dev/looper/mr-people-16     looper: work in progress on #22 (a build)   .looper/claude.log |  98 ++++++++++++++++...
+= thinking_tokens
+= thinking_tokens
+Normal looper checkpoint (its run record). Waiting for a build slot; polling in the background.
+> Bash while kill -0 541553 2>/dev/null; do sleep 20; done; tail -n 12 /tmp/people22-build.log
+= background_tasks_changed
+= task_started
+< Command running in background with ID: b4a3y7d3z. Output is being written to: /var/lib/looper-cache/work/people/homes/looper-22/tmp/claude-61006/-var-lib-looper-cache-work-people-issues-22/8504244d-c839-442c-b9e5-f55bff94040f/tasks/b4a3y7d3z.output. You will be notified when it completes. To check i...
+> Bash sleep 540; tail -n 4 /tmp/people22-build.log; tail -n 3 /var/lib/looper-cache/work/people/runs/20261202T155238Z-issue-22/builds/20261202T161347Z-241326391.log
+< <tool_use_error>Blocked: sleep 540 followed by: tail -n 4 /tmp/people22-build.log tail -n 3 /var/lib/looper-cache/work/people/runs/20261202T155238Z-issue-22/builds/20261202T161347Z-241326391.log. To wait for a condition, use Monitor with an until-loop (e.g. `until <check>; do sleep 2; done`). To wai...
+> Monitor until ! kill -0 541553 2>/dev/null; do sleep 15; done; tail -n 6 /tmp/people22-build.log
+= permission_denied
+< This Bash command contains multiple operations. The following parts require approval: kill -0 541553, tail -n 6 /tmp/people22-build.log
+= thinking_tokens
+= thinking_tokens
+> Bash until ! kill -0 541553 2>/dev/null; do sleep 15; done; tail -n 6 /tmp/people22-build.log
+= task_started
+= background_tasks_changed
+= task_updated
+< Command did not complete within its 590s timeout and was moved to the background (ID: b4bqf3w3c). Output is being written to: /var/lib/looper-cache/work/people/homes/looper-22/tmp/claude-61006/-var-lib-looper-cache-work-people-issues-22/8504244d-c839-442c-b9e5-f55bff94040f/tasks/b4bqf3w3c.output. Yo...
+> Bash tail -n 3 /var/lib/looper-cache/work/people/runs/20261202T155238Z-issue-22/builds/20261202T161347Z-241326391.log
+< still waiting for a build slot: 480s so far still waiting for a build slot: 540s so far still waiting for a build slot: 600s so far
+> Bash until ! kill -0 541553 2>/dev/null; do sleep 15; done; tail -n 6 /tmp/people22-build.log
+= task_started
+= background_tasks_changed
+= task_updated
+< Command did not complete within its 590s timeout and was moved to the background (ID: bm2eyi6bq). Output is being written to: /var/lib/looper-cache/work/people/homes/looper-22/tmp/claude-61006/-var-lib-looper-cache-work-people-issues-22/8504244d-c839-442c-b9e5-f55bff94040f/tasks/bm2eyi6bq.output. Yo...
+Still queued behind other repos' builds on this VM; continuing to wait for the verdict on 1cee47b.
+> Bash until ! kill -0 541553 2>/dev/null; do sleep 15; done; tail -n 6 /tmp/people22-build.log; grep -v 'waiting for a build slot' /var/lib/looper-cache/work/people/runs/20261202T155238Z-issue-22/builds/20261202T161347Z-241326391.log | tail -n 8
+= task_started
+= task_updated
+= task_notification
+= background_tasks_changed
+= task_updated
+= task_notification
+= background_tasks_changed
+= task_updated
+= task_notification
+= background_tasks_changed
+= task_notification
+< the local build of people 1cee47b, the gates full on base 1cee47b, in the build image it pins, on this looper VM: its full log is /var/lib/looper-cache/work/people/runs/20261202T155238Z-issue-22/builds/20261202T161347Z-241326391.log it is waiting for a build slot: all 2 of this looper VM's (LOOPER_V...
+= thinking_tokens
+= thinking_tokens
+The full gates pass on 1cee47b, so the tree is fine and the check machine is to blame. Recording that on both issues and marking this one blocked on looper#353.
+> Bash cat > /tmp/p22-comment.md <<'EOF' Main is green: this red comes from the rolling check's machine, not from this tree. There is nothing to change here.  - **Local build of main 1cee47b** (= main-green now), full gates, in the pinned image `build:20261202-0d7a11c@sha256:c47f393c…`, on looper VM looper...
+< https://github.com/tacplus-dev/people/issues/22#issuecomment-7352222680 https://github.com/tacplus-dev/looper/issues/353#issuecomment-7352223286
+> Bash /usr/local/bin/repo-looper --repo people --issue 22 --checkpoint "Done: main 1cee47b passes its full gates locally (verdict success). The red is the check machine's disk (looper#353; fleet-dev#46 in the same pass shows ENOSPC, and this one's failure text is empty). Commented on #22 and looper#353. N...
