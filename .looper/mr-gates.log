@@ -1,0 +1,4 @@
+the local build of people a5f9323, the gates full on base 1cee47b, in the build image it pins, on this looper VM: its full log is /var/lib/looper-cache/work/people/runs/20261203T013814Z-issue-2/builds/20261203T013900Z-39831772.log
+it is waiting for a build slot: all 2 of this looper VM's (LOOPER_VM_BUILDS) are taken: fleet-seatrials#86 7dff466, looper#373 3b1a417
+it took build slot 2 of 2 after 545s waiting
+verdict: success: the gates full passed
