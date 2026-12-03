@@ -15,3 +15,15 @@ Decision records: `identity-session-credential-2026-10-25` and `stratum-per-tena
 
 The build is pinned: `build.lock` names the build image by digest, in which the gates (`just gates`) run as build
 jobs, without Docker. Moving it to a new digest is a change like any other, landed on the full gates.
+
+## Releases
+
+Until tacplus-dev's first external release, this repository follows main (tacplus-dev/roadmap
+`decisions/release-cycle-2026-12-01.md`, rule 5): no `vX.Y.Z` tag, no per-service release to cut. The build
+project releases `main-green` (the last commit of main the rolling check found green) by branch, nightly or
+at once with the build-now trigger, `{"ref": "main", "inputs": {"repo": "people", "release": "main"}}`
+(tacplus-dev/looper README, *Release builds by branch*). With no `Dockerfile` here yet, that release publishes
+no image: its gates and security checks are the release, and its record (`release-people`, version `main`)
+says `no image (no Dockerfile)`. Once this repository has a service and a `Dockerfile`, its release is
+`us-central1-docker.pkg.dev/tacplus-ci/releases/people:main-<commit>` by digest; tagged releases begin with
+the first external release (tacplus-dev/tacplus docs/VERSIONING.md).
